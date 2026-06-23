@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة نقاط الدومينو</title>
+  <meta name="description" content="تطبيق ويب لحساب نقاط لعبة الدومينو" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ====== رأس الصفحة ====== -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎲</span>
+        <h1>دومينو</h1>
+      </div>
+      <button id="darkModeToggle" class="btn-icon" aria-label="تبديل الوضع المظلم">
+        <span class="icon-sun">☀️</span>
+        <span class="icon-moon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ====== شاشة الإعدادات ====== -->
+    <section id="setupSection" class="section active">
+      <div class="card">
+        <h2 class="card-title">إعدادات اللعبة</h2>
+
+        <!-- اختيار سكور النهاية -->
+        <div class="form-group">
+          <label for="targetScore">نقاط النهاية</label>
+          <select id="targetScore" class="form-input">
+            <option value="101">١٠١ نقطة</option>
+            <option value="151">١٥١ نقطة</option>
+            <option value="201">٢٠١ نقطة</option>
+            <option value="251">٢٥١ نقطة</option>
+            <option value="301">٣٠١ نقطة</option>
+          </select>
+        </div>
+
+        <!-- وضع اللعب -->
+        <div class="form-group">
+          <label>طريقة اللعب</label>
+          <div class="toggle-group">
+            <button id="mode1v1" class="toggle-btn active" data-mode="1v1">لاعب ضد لاعب</button>
+            <button id="modeTeams" class="toggle-btn" data-mode="teams">فريق ضد فريق</button>
+          </div>
+        </div>
+
+        <!-- مدخلات أسماء اللاعبين (وضع فردي - ٢ إلى ٤ لاعبين) -->
+        <div id="playersInput">
+          <div class="form-group">
+            <label>أسماء اللاعبين</label>
+            <div id="playerInputsContainer" class="player-inputs-container">
+              <!-- تُنشأ ديناميكياً عبر JavaScript -->
+            </div>
+            <div class="player-inputs-actions">
+              <button id="addPlayerBtn" class="btn btn-outline btn-sm">+ إضافة لاعب</button>
+              <span id="maxPlayersMsg" class="helper-text hidden">الحد الأقصى ٤ لاعبين</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- مدخلات أسماء الفرق (وضع teams) مخفية افتراضياً -->
+        <div id="teamsInput" class="hidden">
+          <div class="team-fields">
+            <div class="form-group">
+              <label for="team1Name">اسم الفريق الأول</label>
+              <input type="text" id="team1Name" class="form-input" placeholder="مثال: الفريق الأزرق" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label for="team1Members">أعضاء الفريق الأول (اختياري)</label>
+              <input type="text" id="team1Members" class="form-input" placeholder="أسماء اللاعبين مفصولة بفاصلة" maxlength="50" />
+            </div>
+          </div>
+          <div class="team-fields">
+            <div class="form-group">
+              <label for="team2Name">اسم الفريق الثاني</label>
+              <input type="text" id="team2Name" class="form-input" placeholder="مثال: الفريق الأحمر" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label for="team2Members">أعضاء الفريق الثاني (اختياري)</label>
+              <input type="text" id="team2Members" class="form-input" placeholder="أسماء اللاعبين مفصولة بفاصلة" maxlength="50" />
+            </div>
+          </div>
+        </div>
+
+        <button id="startGameBtn" class="btn btn-primary btn-full">▶ بدء اللعبة</button>
+      </div>
+    </section>
+
+    <!-- ====== شاشة اللعب ====== -->
+    <section id="gameSection" class="section">
+
+      <!-- لوحة النتائج -->
+      <div id="scoreboard" class="scoreboard"></div>
+
+      <!-- أزرار التحكم -->
+      <div class="card controls-card">
+        <div class="controls-row">
+          <button id="resetScoresBtn" class="btn btn-secondary">🔄 تصفير النقاط</button>
+          <button id="backToSetupBtn" class="btn btn-outline">⚙ الإعدادات</button>
+        </div>
+      </div>
+
+      <!-- سجل المباريات السابقة -->
+      <div id="historySection" class="card">
+        <h3 class="card-title">سجل الفائزين</h3>
+        <div id="matchHistoryList">
+          <p class="empty-state">لا توجد مباريات مسجلة بعد</p>
+        </div>
+        <button id="clearHistoryBtn" class="btn btn-text hidden">مسح السجل</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====== overlay إعلان الفائز ====== -->
+  <div id="winnerOverlay" class="overlay hidden">
+    <div class="winner-card">
+      <div class="trophy-container">
+        <span class="trophy">🏆</span>
+      </div>
+      <p class="winner-label">الفائز</p>
+      <h2 id="winnerNameDisplay" class="winner-name"></h2>
+      <p id="winnerScoreDisplay" class="winner-score"></p>
+      <div class="winner-actions">
+        <button id="winnerNewGameBtn" class="btn btn-primary">لعبة جديدة</button>
+        <button id="winnerSetupBtn" class="btn btn-outline">إعدادات جديدة</button>
+      </div>
+    </div>
+    <!-- جزيئات الاحتفال CSS -->
+    <div id="confettiContainer" class="confetti-container"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
